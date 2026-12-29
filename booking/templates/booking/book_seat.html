@@ -1,0 +1,62 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-1">Book a Seat</h2>
+        <p class="text-muted mb-0">Search for a bus first, then select a seat from the results.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Home</a>
+</div>
+
+<!-- Search box for the Book Seat function -->
+<form method="get" class="card p-4 mb-4">
+    <input type="hidden" name="searched" value="1">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">From</label>
+            <input name="source" value="{{ source }}" class="form-control" placeholder="e.g. Ahmedabad">
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">To</label>
+            <input name="destination" value="{{ destination }}" class="form-control" placeholder="e.g. Vadodara">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+{% if searched %}
+    <h5 class="mb-3">Search Results</h5>
+
+    {% for bus in buses %}
+    <div class="card mb-3 bus-card">
+        <div class="card-body">
+            <div class="row align-items-center g-3">
+                <div class="col-md-3">
+                    <h5>{{ bus.bus_number }}</h5>
+                    <small>{{ bus.operator }}</small>
+                </div>
+                <div class="col-md-4">
+                    <strong>{{ bus.source }}</strong> → <strong>{{ bus.destination }}</strong><br>
+                    Departure: {{ bus.departure_time|time:"H:i" }} | Arrival: {{ bus.arrival_time|time:"H:i" }}
+                </div>
+                <div class="col-md-2">
+                    <strong>₹{{ bus.fare }}</strong><br>
+                    <small>{{ bus.available_seats }} seats available</small>
+                </div>
+                <div class="col-md-3 text-md-end">
+                    {% if bus.available_seats > 0 %}
+                        <a class="btn btn-success" href="{% url 'book_bus' bus.id %}">Select Seat</a>
+                    {% else %}
+                        <button class="btn btn-secondary" disabled>Bus Full</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-warning">No buses found for this source and destination.</div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

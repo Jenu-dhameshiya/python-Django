@@ -1,0 +1,21 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Book Seat - {{ bus.bus_number }}</h2>
+    <a class="btn btn-outline-secondary" href="{% url 'bus_list' %}">Back to Buses</a>
+</div>
+<div class="card p-4">
+    <div class="alert alert-light border">
+        <strong>{{ bus.source }}</strong> → <strong>{{ bus.destination }}</strong><br>
+        Departure: {{ bus.departure_time|time:"H:i" }} &nbsp; | &nbsp;
+        Arrival: {{ bus.arrival_time|time:"H:i" }} &nbsp; | &nbsp;
+        Fare: ₹{{ bus.fare }} &nbsp; | &nbsp;
+        Available Seats: {{ bus.available_seats }}
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Confirm Booking</button>
+    </form>
+</div>
+{% endblock %}

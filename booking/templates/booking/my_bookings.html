@@ -1,0 +1,30 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-1">Manage My Bookings</h2>
+        <p class="text-muted mb-0">View and cancel your reservations.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Home</a>
+</div>
+
+{% for b in bookings %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-center g-3">
+            <div class="col-md-3"><strong>{{ b.bus.bus_number }}</strong><br>{{ b.bus.operator }}</div>
+            <div class="col-md-3">{{ b.bus.source }} → {{ b.bus.destination }}<br>Seat: <strong>{{ b.seat_number }}</strong></div>
+            <div class="col-md-2">Passenger: {{ b.passenger_name }}<br>Age: {{ b.passenger_age }}</div>
+            <div class="col-md-2"><span class="badge {% if b.status == 'CONFIRMED' %}bg-success{% else %}bg-secondary{% endif %}">{{ b.get_status_display }}</span></div>
+            <div class="col-md-2 text-md-end">
+                {% if b.status == 'CONFIRMED' %}
+                    <a class="btn btn-outline-danger btn-sm" href="{% url 'cancel_booking' b.id %}">Cancel</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">You have no bookings yet. Go to <a href="{% url 'book_seat' %}">Book Seat</a> to make a reservation.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Bookings</title>
+
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+        }
+
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+
+        .booking {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+
+        .booking h2 {
+            margin-top: 0;
+        }
+
+
+        .route {
+            color: #007bff;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0 20px;
+        }
+
+
+        .amount {
+            color: green;
+            font-weight: bold;
+        }
+
+
+        .status {
+            font-weight: bold;
+        }
+
+
+        .confirmed {
+            color: green;
+            font-weight: bold;
+        }
+
+
+        .pending {
+            color: orange;
+            font-weight: bold;
+        }
+
+
+        .cancelled {
+            color: red;
+            font-weight: bold;
+        }
+
+
+        .seats {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           PASSENGER DETAILS
+           ========================= */
+
+        .passenger-details {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+
+        .passenger-details h3 {
+            margin-bottom: 15px;
+        }
+
+
+        .passenger-box {
+            background: #f1f5f9;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+
+        .passenger-box p {
+            margin: 7px 0;
+        }
+
+
+        .passenger-title {
+            color: #007bff;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+
+        /* =========================
+           PAY NOW BUTTON
+           ========================= */
+
+        .pay-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 22px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+
+        .pay-btn:hover {
+            background: #0056b3;
+        }
+
+
+        /* =========================
+           CANCEL BUTTON
+           ========================= */
+
+        .cancel-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+
+        .cancel-btn:hover {
+            background: #b02a37;
+        }
+
+
+        /* =========================
+           CANCELLATION BOX
+           ========================= */
+
+        .cancel-info {
+            background: #fff3f3;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            border-left: 4px solid red;
+        }
+
+
+        .refund {
+            color: green;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           CONFIRMED BOX
+           ========================= */
+
+        .confirmed-info {
+            background: #f0fff4;
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            border-left: 4px solid green;
+        }
+
+
+        /* =========================
+           EMPTY
+           ========================= */
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>
+        My Bookings
+    </h1>
+
+
+    {% for booking in bookings %}
+
+
+    <div class="booking">
+
+
+        <!-- =========================
+             BUS NAME
+             ========================= -->
+
+        <h2>
+            {{ booking.schedule.bus.bus_name }}
+        </h2>
+
+
+        <!-- =========================
+             ROUTE
+             ========================= -->
+
+        <div class="route">
+
+            {{ booking.schedule.route.source }}
+
+            →
+
+            {{ booking.schedule.route.destination }}
+
+        </div>
+
+
+        <!-- =========================
+             BUS NUMBER
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Bus Number:
+            </strong>
+
+            {{ booking.schedule.bus.bus_number }}
+
+        </p>
+
+
+        <!-- =========================
+             TRAVEL DATE
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Travel Date:
+            </strong>
+
+            {{ booking.schedule.travel_date }}
+
+        </p>
+
+
+        <!-- =========================
+             DEPARTURE
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Departure:
+            </strong>
+
+            {{ booking.schedule.departure_time }}
+
+        </p>
+
+
+        <!-- =========================
+             ARRIVAL
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Arrival:
+            </strong>
+
+            {{ booking.schedule.arrival_time }}
+
+        </p>
+
+
+        <!-- =========================
+             MULTIPLE PASSENGER DETAILS
+             ========================= -->
+
+        <div class="passenger-details">
+
+            <h3>
+                Passenger Details
+            </h3>
+
+
+            {% for passenger in booking.passengers.all %}
+
+
+                <div class="passenger-box">
+
+
+                    <div class="passenger-title">
+
+                        Passenger {{ forloop.counter }}
+
+                        - Seat {{ passenger.seat.seat_number }}
+
+                    </div>
+
+
+                    <p>
+
+                        <strong>
+                            Name:
+                        </strong>
+
+                        {{ passenger.name }}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Age:
+                        </strong>
+
+                        {{ passenger.age }}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Gender:
+                        </strong>
+
+                        {{ passenger.gender }}
+
+                    </p>
+
+
+                </div>
+
+
+            {% empty %}
+
+
+                <p>
+                    No passenger details found.
+                </p>
+
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- =========================
+             SELECTED SEATS
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Seats:
+            </strong>
+
+
+            <span class="seats">
+
+
+                {% for seat in booking.seats.all %}
+
+
+                    {{ seat.seat_number }}
+
+
+                    {% if not forloop.last %}
+                        ,
+                    {% endif %}
+
+
+                {% empty %}
+
+
+                    No seat selected
+
+
+                {% endfor %}
+
+
+            </span>
+
+        </p>
+
+
+        <!-- =========================
+             NUMBER OF SEATS
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Number of Seats:
+            </strong>
+
+            {{ booking.seats.count }}
+
+        </p>
+
+
+        <!-- =========================
+             TOTAL AMOUNT
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Amount:
+            </strong>
+
+
+            <span class="amount">
+
+                ₹{{ booking.total_amount }}
+
+            </span>
+
+        </p>
+
+
+        <!-- =========================
+             BOOKING STATUS
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Booking Status:
+            </strong>
+
+
+            {% if booking.status == 'CONFIRMED' %}
+
+
+                <span class="confirmed">
+
+                    CONFIRMED
+
+                </span>
+
+
+            {% elif booking.status == 'PENDING' %}
+
+
+                <span class="pending">
+
+                    PENDING
+
+                </span>
+
+
+            {% elif booking.status == 'CANCELLED' %}
+
+
+                <span class="cancelled">
+
+                    CANCELLED
+
+                </span>
+
+
+            {% else %}
+
+
+                <span class="status">
+
+                    {{ booking.status }}
+
+                </span>
+
+
+            {% endif %}
+
+        </p>
+
+
+        <!-- =========================
+             PAY NOW
+             ========================= -->
+
+        {% if booking.status == 'PENDING' %}
+
+
+            <a
+                href="{% url 'payment' booking.id %}"
+                class="pay-btn"
+            >
+
+                Pay Now
+
+            </a>
+
+
+        {% endif %}
+
+
+        <!-- =========================
+             CONFIRMED MESSAGE
+             ========================= -->
+
+        {% if booking.status == 'CONFIRMED' %}
+
+
+            <div class="confirmed-info">
+
+                <strong>
+                    ✓ Your booking is confirmed.
+                </strong>
+
+                <p>
+                    Payment has been successfully completed.
+                </p>
+
+            </div>
+
+
+        {% endif %}
+
+
+        <!-- =========================
+             CANCELLATION INFORMATION
+             ========================= -->
+
+        {% if booking.status == 'CANCELLED' %}
+
+
+            {% if booking.cancellation %}
+
+
+                <div class="cancel-info">
+
+
+                    <p>
+
+                        <strong>
+                            Cancellation Status:
+                        </strong>
+
+                        {{ booking.cancellation.status }}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Cancellation Reason:
+                        </strong>
+
+                        {{ booking.cancellation.reason }}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Refund Amount:
+                        </strong>
+
+
+                        <span class="refund">
+
+                            ₹{{ booking.cancellation.refund_amount }}
+
+                        </span>
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Cancellation Date:
+                        </strong>
+
+                        {{ booking.cancellation.cancelled_at }}
+
+                    </p>
+
+
+                </div>
+
+
+            {% endif %}
+
+
+        {% endif %}
+
+
+        <!-- =========================
+             CANCEL BOOKING
+             ========================= -->
+
+        {% if booking.status == 'PENDING' %}
+
+
+            <br>
+
+
+            <a
+                href="{% url 'cancel_booking' booking.id %}"
+                class="cancel-btn"
+            >
+
+                Cancel Booking
+
+            </a>
+
+
+        {% endif %}
+
+
+        <!-- =========================
+             BOOKING DATE
+             ========================= -->
+
+        <p>
+
+            <strong>
+                Booking Date:
+            </strong>
+
+            {{ booking.booking_date }}
+
+        </p>
+
+
+    </div>
+
+
+    {% empty %}
+
+
+        <div class="empty">
+
+
+            <h2>
+                No Bookings Found
+            </h2>
+
+
+            <p>
+                You have not made any bookings yet.
+            </p>
+
+
+        </div>
+
+
+    {% endfor %}
+
+
+</div>
+
+
+</body>
+
+</html>

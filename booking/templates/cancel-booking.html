@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cancel Booking</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #dc3545;
+        }
+
+        .info {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info p {
+            margin: 10px 0;
+        }
+
+        .amount {
+            color: green;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b02a37;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="box">
+
+        <h1>Cancel Booking</h1>
+
+        <div class="info">
+
+            <p>
+                <strong>Passenger:</strong>
+                {{ booking.passenger_name }}
+            </p>
+
+            <p>
+                <strong>Bus:</strong>
+                {{ booking.schedule.bus.bus_name }}
+            </p>
+
+            <p>
+                <strong>Route:</strong>
+                {{ booking.schedule.route.source }}
+                →
+                {{ booking.schedule.route.destination }}
+            </p>
+
+            <p>
+                <strong>Travel Date:</strong>
+                {{ booking.schedule.travel_date }}
+            </p>
+
+            <p>
+                <strong>Seat:</strong>
+                {{ booking.seat.seat_number }}
+            </p>
+
+            <p>
+                <strong>Amount:</strong>
+                <span class="amount">
+                    ₹{{ booking.total_amount }}
+                </span>
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <label for="reason">
+                Cancellation Reason
+            </label>
+
+            <textarea
+                name="reason"
+                id="reason"
+                placeholder="Enter cancellation reason..."
+                required
+            ></textarea>
+
+            <button type="submit">
+                Cancel Booking
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

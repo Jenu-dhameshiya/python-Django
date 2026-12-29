@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Bus</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .bus-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .bus-name {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .route {
+            margin: 15px 0;
+            font-size: 18px;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .detail {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        .detail span {
+            display: block;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .fare {
+            color: green;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .book-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: green;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .no-result {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Search Bus</h1>
+
+    <!-- Search -->
+    <div class="search-box">
+
+        <form method="GET" action="{% url 'search_result' %}">
+
+            <input
+                type="text"
+                name="source"
+                placeholder="Source"
+                value="{{ request.GET.source }}"
+                required
+            >
+
+            <input
+                type="text"
+                name="destination"
+                placeholder="Destination"
+                value="{{ request.GET.destination }}"
+                required
+            >
+
+            <input
+                type="date"
+                name="travel_date"
+                value="{{ request.GET.travel_date }}"
+                required
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Results -->
+
+    {% for schedule in schedules %}
+
+    <div class="bus-card">
+
+        <div class="bus-name">
+            {{ schedule.bus.bus_name }}
+        </div>
+
+        <p>
+            Bus Number: {{ schedule.bus.bus_number }}
+        </p>
+
+        <div class="route">
+            {{ schedule.route.source }}
+            →
+            {{ schedule.route.destination }}
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <span>Travel Date</span>
+                {{ schedule.travel_date }}
+            </div>
+
+            <div class="detail">
+                <span>Departure</span>
+                {{ schedule.departure_time }}
+            </div>
+
+            <div class="detail">
+                <span>Arrival</span>
+                {{ schedule.arrival_time }}
+            </div>
+
+            <div class="detail">
+                <span>Fare</span>
+                <div class="fare">
+                    ₹{{ schedule.fare }}
+                </div>
+            </div>
+
+        </div>
+
+        <a
+            href="{% url 'book_seat' schedule.id %}"
+            class="book-btn"
+        >
+            Book a Seat
+        </a>
+
+    </div>
+
+    {% empty %}
+
+    <div class="no-result">
+        <h2>No Bus Found</h2>
+        <p>Try another source, destination or travel date.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

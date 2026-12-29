@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Schedule</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f6fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-box form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-box button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .search-box button:hover {
+            background-color: #0056b3;
+        }
+
+        .schedule-card {
+            background: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .bus-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .bus-number {
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .route {
+            font-size: 18px;
+            font-weight: bold;
+            color: #007bff;
+            margin: 10px 0;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .fare {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .book-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .book-btn:hover {
+            background-color: #218838;
+        }
+
+        .no-schedule {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            color: #777;
+        }
+
+        @media (max-width: 768px) {
+            .details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-box form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Bus Schedule</h1>
+
+    <!-- Search -->
+    <div class="search-box">
+        <form method="GET" action="">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search bus, source or destination..."
+                value="{{ request.GET.search }}"
+            >
+
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- Schedule List -->
+    {% for schedule in schedules %}
+
+    <div class="schedule-card">
+
+        <div class="schedule-header">
+            <div>
+                <div class="bus-name">
+                    {{ schedule.bus.bus_name }}
+                </div>
+
+                <div class="bus-number">
+                    Bus Number: {{ schedule.bus.bus_number }}
+                </div>
+            </div>
+
+            <div class="fare">
+                ₹{{ schedule.fare }}
+            </div>
+        </div>
+
+        <div class="route">
+            {{ schedule.route.source }}
+            →
+            {{ schedule.route.destination }}
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Travel Date</strong>
+                {{ schedule.travel_date }}
+            </div>
+
+            <div class="detail">
+                <strong>Departure</strong>
+                {{ schedule.departure_time }}
+            </div>
+
+            <div class="detail">
+                <strong>Arrival</strong>
+                {{ schedule.arrival_time }}
+            </div>
+
+            <div class="detail">
+                <strong>Duration</strong>
+                {{ schedule.route.duration }}
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Distance</strong>
+                {{ schedule.route.distance }} KM
+            </div>
+
+            <div class="detail">
+                <strong>Bus Type</strong>
+                {{ schedule.bus.bus_type }}
+            </div>
+
+            <div class="detail">
+                <strong>Total Seats</strong>
+                {{ schedule.bus.total_seats }}
+            </div>
+
+            <div class="detail">
+                <strong>Status</strong>
+                {% if schedule.bus.is_active %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+            </div>
+
+        </div>
+
+        <a href="{% url 'book_seat' schedule.id %}" class="book-btn">
+            Book a Seat
+        </a>
+
+    </div>
+
+    {% empty %}
+
+    <div class="no-schedule">
+        <h3>No Schedule Found</h3>
+        <p>There are no bus schedules available.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

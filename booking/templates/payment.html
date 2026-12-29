@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .payment-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .booking-info {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .booking-info p {
+            margin: 8px 0;
+        }
+
+        .amount {
+            color: green;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .seats {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="payment-box">
+
+        <h1>Payment</h1>
+
+
+        <div class="booking-info">
+
+            <p>
+                <strong>Passenger:</strong>
+                {{ booking.passenger_name }}
+            </p>
+
+
+            <p>
+                <strong>Bus:</strong>
+                {{ booking.schedule.bus.bus_name }}
+            </p>
+
+
+            <p>
+                <strong>Route:</strong>
+
+                {{ booking.schedule.route.source }}
+                →
+                {{ booking.schedule.route.destination }}
+
+            </p>
+
+
+            <!-- Multiple Seats -->
+
+            <p>
+                <strong>Seats:</strong>
+
+                <span class="seats">
+
+                    {% for seat in booking.seats.all %}
+
+                        {{ seat.seat_number }}
+
+                        {% if not forloop.last %}
+                            ,
+                        {% endif %}
+
+                    {% endfor %}
+
+                </span>
+            </p>
+
+
+            <!-- Number of Seats -->
+
+            <p>
+                <strong>Number of Seats:</strong>
+
+                {{ booking.seats.count }}
+
+            </p>
+
+
+            <!-- Total Amount -->
+
+            <p>
+                <strong>Total Amount:</strong>
+
+                <span class="amount">
+                    ₹{{ booking.total_amount }}
+                </span>
+
+            </p>
+
+        </div>
+
+
+        <!-- Payment Form -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <div class="form-group">
+
+                <label for="payment_method">
+                    Payment Method
+                </label>
+
+                <select
+                    name="payment_method"
+                    id="payment_method"
+                    required
+                >
+
+                    <option value="">
+                        Select Payment Method
+                    </option>
+
+                    <option value="UPI">
+                        UPI
+                    </option>
+
+                    <option value="CARD">
+                        Card
+                    </option>
+
+                    <option value="NET_BANKING">
+                        Net Banking
+                    </option>
+
+                    <option value="CASH">
+                        Cash
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="transaction_id">
+                    Transaction ID
+                </label>
+
+                <input
+                    type="text"
+                    name="transaction_id"
+                    id="transaction_id"
+                    placeholder="Enter transaction ID"
+                    required
+                >
+
+            </div>
+
+
+            <button type="submit">
+                Confirm Payment ₹{{ booking.total_amount }}
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Reservation System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: #222;
+            padding: 15px 30px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+
+        .navbar a:hover {
+            color: #ddd;
+        }
+
+        .container {
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        .hero {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .bus-card {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #222;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <a href="{% url 'home' %}">
+        Home
+    </a>
+
+    <a href="{% url 'schedule_list' %}">
+        Schedules
+    </a>
+
+    {% if user.is_authenticated %}
+
+        <a href="{% url 'my_bookings' %}">
+            My Bookings
+        </a>
+
+        <form method="post"
+              action="{% url 'logout' %}"
+              style="display:inline;">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    style="
+                        background:none;
+                        border:none;
+                        color:white;
+                        padding:0;
+                        margin-right:20px;
+                        cursor:pointer;
+                        font-size:16px;
+                    ">
+                Logout
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+
+        <a href="{% url 'register' %}">
+            Register
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+<div class="container">
+
+    <div class="hero">
+
+        <h1>🚌 Bus Reservation System</h1>
+
+        <p>
+            Book your bus ticket easily and quickly.
+        </p>
+
+        <!-- SEARCH BUS -->
+
+        <a href="{% url 'search_result' %}">
+            <button type="button">
+                Search Bus
+            </button>
+        </a>
+
+    </div>
+
+
+    <h2>
+        Available Buses
+    </h2>
+
+
+    {% for bus in buses %}
+
+        <div class="bus-card">
+
+            <h3>
+                {{ bus.bus_name }}
+            </h3>
+
+            <p>
+                <strong>Bus Number:</strong>
+                {{ bus.bus_number }}
+            </p>
+
+            <p>
+                <strong>Bus Type:</strong>
+                {{ bus.get_bus_type_display }}
+            </p>
+
+            <p>
+                <strong>Total Seats:</strong>
+                {{ bus.total_seats }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <div class="bus-card">
+
+            <p>
+                No buses available currently.
+            </p>
+
+            <p>
+                Add buses from the Django Admin Panel.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Seats</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .schedule-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .route {
+            color: #007bff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .seat-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .seats {
+            display: grid;
+            grid-template-columns: repeat(4, 70px);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .seat {
+            padding: 15px 5px;
+            border: none;
+            border-radius: 6px;
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .seat:hover {
+            background: #218838;
+        }
+
+        .seat.booked {
+            background: #dc3545;
+            cursor: not-allowed;
+        }
+
+        .seat.selected {
+            background: #007bff;
+        }
+
+        .selected-seat {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .total {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .continue-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .continue-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .legend {
+            margin-top: 20px;
+        }
+
+        .legend span {
+            margin-right: 20px;
+        }
+
+        .available {
+            color: #28a745;
+        }
+
+        .booked-text {
+            color: #dc3545;
+        }
+
+        .selected-text {
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Schedule Information -->
+
+    <div class="schedule-info">
+
+        <h1>{{ schedule.bus.bus_name }}</h1>
+
+        <p>
+            Bus Number:
+            {{ schedule.bus.bus_number }}
+        </p>
+
+        <div class="route">
+            {{ schedule.route.source }}
+            →
+            {{ schedule.route.destination }}
+        </div>
+
+        <p>
+            Travel Date:
+            {{ schedule.travel_date }}
+        </p>
+
+        <p>
+            Departure:
+            {{ schedule.departure_time }}
+        </p>
+
+        <p>
+            Arrival:
+            {{ schedule.arrival_time }}
+        </p>
+
+        <p>
+            Fare per Seat:
+            ₹{{ schedule.fare }}
+        </p>
+
+    </div>
+
+
+    <!-- Seat Selection -->
+
+    <div class="seat-container">
+
+        <h2>Select Your Seats</h2>
+
+        <div class="seats">
+
+            {% for seat in seats %}
+
+                {% if seat.id in booked_seats %}
+
+                    <button
+                        type="button"
+                        class="seat booked"
+                        disabled
+                    >
+                        {{ seat.seat_number }}
+                    </button>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="seat"
+                        onclick="selectSeat(
+                            this,
+                            '{{ seat.id }}',
+                            '{{ seat.seat_number }}'
+                        )"
+                    >
+                        {{ seat.seat_number }}
+                    </button>
+
+                {% endif %}
+
+            {% empty %}
+
+                <p>
+                    No seats available for this bus.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Legend -->
+
+        <div class="legend">
+
+            <span class="available">
+                🟩 Available
+            </span>
+
+            <span class="booked-text">
+                🟥 Booked
+            </span>
+
+            <span class="selected-text">
+                🟦 Selected
+            </span>
+
+        </div>
+
+
+        <!-- Selected Seats -->
+
+        <div class="selected-seat">
+
+            Selected Seats:
+
+            <span id="selectedSeats">
+                None
+            </span>
+
+        </div>
+
+
+        <!-- Total -->
+
+        <div class="total">
+
+            Total Amount:
+            ₹<span id="totalAmount">0</span>
+
+        </div>
+
+
+        <!-- Continue -->
+
+        <button
+            type="button"
+            class="continue-btn"
+            id="continueBtn"
+            disabled
+            onclick="continueBooking()"
+        >
+            Continue
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // Store multiple selected seats
+    let selectedSeats = [];
+
+
+    function selectSeat(button, seatId, seatNumber) {
+
+        // Check whether seat is already selected
+        const existingSeat = selectedSeats.find(
+            seat => seat.id === seatId
+        );
+
+
+        if (existingSeat) {
+
+            // Remove seat from selected list
+            selectedSeats = selectedSeats.filter(
+                seat => seat.id !== seatId
+            );
+
+            // Remove blue color
+            button.classList.remove('selected');
+
+        } else {
+
+            // Add seat to selected list
+            selectedSeats.push({
+                id: seatId,
+                number: seatNumber
+            });
+
+            // Add blue color
+            button.classList.add('selected');
+        }
+
+
+        updateSelection();
+
+    }
+
+
+    function updateSelection() {
+
+        const selectedSeatsElement =
+            document.getElementById('selectedSeats');
+
+        const continueBtn =
+            document.getElementById('continueBtn');
+
+        const totalAmount =
+            document.getElementById('totalAmount');
+
+
+        if (selectedSeats.length === 0) {
+
+            selectedSeatsElement.innerText =
+                'None';
+
+            totalAmount.innerText =
+                '0';
+
+            continueBtn.disabled =
+                true;
+
+            return;
+        }
+
+
+        // Get seat numbers
+        const seatNumbers =
+            selectedSeats.map(
+                seat => seat.number
+            );
+
+
+        selectedSeatsElement.innerText =
+            seatNumbers.join(', ');
+
+
+        // Calculate total amount
+        const fare =
+            parseFloat('{{ schedule.fare }}');
+
+        const total =
+            fare * selectedSeats.length;
+
+
+        totalAmount.innerText =
+            total.toFixed(2);
+
+
+        continueBtn.disabled =
+            false;
+    }
+
+
+    function continueBooking() {
+
+        if (selectedSeats.length === 0) {
+
+            alert(
+                'Please select at least one seat.'
+            );
+
+            return;
+        }
+
+
+        // Get all selected seat IDs
+        const seatIds =
+            selectedSeats.map(
+                seat => seat.id
+            );
+
+
+        // Convert IDs into comma separated values
+        const seatIdsString =
+            seatIds.join(',');
+
+
+        // Go to booking details
+        window.location.href =
+            "/booking-details/" +
+            "{{ schedule.id }}/" +
+            "?seats=" +
+            seatIdsString;
+    }
+
+</script>
+
+</body>
+</html>
